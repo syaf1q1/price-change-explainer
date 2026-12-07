@@ -46,7 +46,7 @@ ringgit each contributes, and the supplier's own words for each change, with the
 - **Looks ahead:** the 2027 quotes in the price lists give the likely next cost (with "no reply yet" suppliers kept
   at today's price).
 
-_Screenshot of a product report: to be added (docs/screenshot_report.png)._
+![Product report with the AI answer for 200001 RICE COOKER 1.8L](docs/screenshot_report.png)
 
 ## Use it (Windows)
 
@@ -60,7 +60,7 @@ _Screenshot of a product report: to be added (docs/screenshot_report.png)._
    the folder with the company's Excel files (the one that contains `price_lists` and `Old Product Bom`), or press
    **Use sample data**; press **Save and start**.
 
-   _Screenshot of the first-run pop-up: to be added (docs/screenshot_setup.png)._
+   ![First-run pop-up with the sample data selected](docs/screenshot_setup.png)
 
 5. **Use it:** choose a product and read why its price changed. Start with **200001 RICE COOKER 1.8L** in the sample
    (cost up 3.5791 MYR, 6.17%); its biggest item, the air fryer basket, also shows an Excel-vs-SAP price conflict.
@@ -202,6 +202,12 @@ conflict list does this in seconds).
 `fx_rates.csv`, `bom.csv`, `costed_bom.csv`, `price_conditions.csv`, `price_list_entries.csv` (every Excel row with
 canonical supplier, price, unit, date, original remark, remark quality and theme, source file/sheet/row),
 `old_bom_lines.csv`, `old_bom_supplier_prices.csv`, `product_comparison.csv` and `issues.csv`.
+
+## How it fits together
+
+![Architecture and data flow](docs/architecture.png)
+
+Details, step by step with the file for each step: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## More
 
