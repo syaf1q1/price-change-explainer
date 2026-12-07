@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ rep.product }} {{ rep.description }} · Price change explainer{% endblock %}
+{% block body %}
+<p><a href="{{ url_for('index') }}">← All products</a></p>
+{% if rep.error %}
+  <h1>{{ rep.product }}</h1>
+  <p class="alert">{{ rep.message }}</p>
+{% else %}
+<h1>{{ rep.product }} · {{ rep.description }}</h1>
+<section class="cards" aria-label="Cost summary">
+  <div class="card"><div class="k">Last year ({{ rep.old.costing_date }})</div><div class="v">{{ '%.4f'|format(rep.old.material_cost) }} MYR</div>
+    <div class="src">{{ rep.old.file }}</div></div>
+  <div class="card"><div class="k">Now (SAP, {{ rep.new.costing_date }})</div><div class="v">{{ '%.4f'|format(rep.new.material_cost) }} MYR</div>
+    <div class="src">SAP_EXPORT_COSTED_BOM.csv{% if rep.new.source %} row {{ rep.new.source.row }}{% endif %}</div></div>
+  <div class="card"><div class="k">Change</div><div class="v {{ rep.direction }}">{{ '%+.4f'|format(rep.delta) }} MYR ({{ '%+.2f'|format(rep.delta_pct) }}%)</div>
+    <div class="src">{{ rep.counts.up }} items up · {{ rep.counts.down }} down · {{ rep.counts.unchanged }} unchanged</div></div>
+  <div class="card"><div class="k">2027 quotes would make it</div><div class="v">{{ '%.4f'|format(rep.outlook.projected_material_cost) }} MYR</div>
+    <div class="src">{{ '%+.4f'|format(rep.outlook.change_vs_now) }} MYR vs now ({{ '%+.2f'|format(rep.outlook.change_pct or 0) }}%), at today's exchange rates</div></div>
+</section>
+<p class="check {{ 'ok' if rep.reproduction.ok else 'bad' }}">
+  {% if rep.reproduction.ok %}✔ SAP's cost for all {{ rep.reproduction.lines }} lines was rebuilt exactly from the price lists and SAP exchange rates, so the breakdown below adds up to SAP's figure.
+  {% else %}⚠ Only {{ rep.reproduction.exact }} of {{ rep.reproduction.lines }} lines could be rebuilt exactly (largest difference {{ rep.reproduction.max_diff }} MYR); differences are shown as "unexplained".{% endif %}
+</p>
+
+<section aria-labelledby="ans-h">
+  <h2 id="ans-h">Answer for procurement</h2>
+  <div id="answer" data-pid="{{ rep.product }}" data-ai="{{ '1' if ai_ready else '0' }}" aria-live="polite">
+    {% include "_answer.html" %}
+  </div>
+  <p id="ai-status" class="muted" role="status"></p>
+  <button type="button" id="btn-ask" {% if not ai_ready %}disabled{% endif %}>Ask the AI again</button>
+</section>
+
+<section aria-labelledby="items-h">
+  <h2 id="items-h">All items</h2>
+  <table class="grid">
+    <thead><tr><th scope="col">Item</th><th scope="col">Description</th><th scope="col">Status</th><th scope="col" class="num">Unit last year</th>
+      <th scope="col" class="num">Unit now</th><th scope="col" class="num">Change (MYR)</th><th scope="col" class="num">Share of change</th><th scope="col">2027 outlook</th></tr></thead>
+    <tbody>
+    {% for it in rep["items"] %}
+      <tr>
+        <td>{{ it.material }}</td><td>{{ it.description }}</td><td><span class="tag {{ it.status }}">{{ it.status }}</span></td>
+        <td class="num">{{ '%.5f'|format(it.old_unit) if it.old_unit is not none else '-' }}</td>
+        <td class="num">{{ '%.5f'|format(it.new_unit) if it.new_unit is not none else '-' }}</td>
+        <td class="num {{ 'up' if (it.delta or 0) > 0 else 'down' if (it.delta or 0) < 0 else '' }}">{{ '%+.4f'|format(it.delta) }}</td>
+        <td class="num">{{ '%.1f%%'|format(it.share_of_change_pct) if it.share_of_change_pct is not none else '-' }}</td>
+        <td>{% if it.outlook %}{{ '%+.4f'|format(it.outlook.change_ext) }} MYR{% for q in it.outlook.quotes %}{% if q.status != 'quoted' and 'reply' in q.status %} · <span class="flag">{{ q.supplier|title }}: no reply yet</span>{% endif %}{% endfor %}{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<details>
+  <summary>2027 quotes in the price lists (what is likely to change next)</summary>
+  <table class="grid">
+    <thead><tr><th scope="col">Item</th><th scope="col">Supplier</th><th scope="col">Now</th><th scope="col">2027 quote</th><th scope="col">Change</th><th scope="col">Remark</th><th scope="col">Source</th></tr></thead>
+    <tbody>
+    {% for it in rep["items"] %}{% if it.outlook %}{% for q in it.outlook.quotes %}
+      <tr><td>{{ it.material }}</td><td>{{ q.supplier }}</td>
+        <td>{{ q.current_price if q.current_price is defined else '-' }} {{ q.currency or '' }}</td>
+        <td>{% if q.quote is not none %}{{ q.quote }} {{ q.quote_currency or '' }}{% else %}<span class="flag">{{ q.status }}</span>{% endif %}</td>
+        <td>{{ '%+.2f%%'|format(q.change_pct) if q.change_pct is defined and q.change_pct is not none else '' }}</td>
+        <td>{% if q.remark %}“{{ q.remark }}”{% endif %}</td>
+        <td class="src">{% if q.source %}{{ q.source.file }} / {{ q.source.sheet }} / row {{ q.source.row }}{% endif %}</td></tr>
+    {% endfor %}{% endif %}{% endfor %}
+    </tbody>
+  </table>
+</details>
+
+<details>
+  <summary>Data problems for this product ({{ rep.issues|length }})</summary>
+  <ul>{% for i in rep.issues %}<li><span class="tag {{ i.severity }}">{{ i.severity }}</span> {{ i.message }}
+    {% if i.source %}<span class="src">({{ i.source.file }} / {{ i.source.sheet }} / row {{ i.source.row }})</span>{% endif %}</li>
+  {% else %}<li>None.</li>{% endfor %}</ul>
+</details>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>The files could not be loaded</h1>
+<p class="alert">{{ message }}</p>
+<p><a href="{{ url_for('setup') }}">Open Settings</a> to choose the folders again, or use the sample data.</p>
+{% endblock %}

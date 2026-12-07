@@ -1,0 +1,2 @@
+sample_data/exports/** -text
+*.xlsx binary

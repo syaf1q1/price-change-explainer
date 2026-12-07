@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Why did a product's price change?</h1>
+<p class="lead">Choose a product. Last year's material cost comes from the <em>Old Product Bom</em> sheets, this year's from
+SAP's costed BOM export ({{ ds.sap.costing_date.strftime('%d.%m.%Y') if ds.sap.costing_date else '?' }}).</p>
+<div class="toolbar">
+  <button type="button" id="btn-clean">Export cleaned data (CSV)</button>
+  <button type="button" id="btn-reload">Reload files</button>
+  <a href="{{ url_for('issues') }}">{{ n_issues }} data problems flagged</a>
+  <span id="clean-result" role="status"></span>
+</div>
+<table class="grid">
+  <caption class="sr-only">Material cost per product, last year and now</caption>
+  <thead><tr><th scope="col">Product</th><th scope="col">Description</th><th scope="col" class="num">Last year (MYR)</th>
+    <th scope="col" class="num">Now (MYR)</th><th scope="col" class="num">Change (MYR)</th><th scope="col" class="num">Change %</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><a href="{{ url_for('product', pid=r.product) }}">{{ r.product }}</a></td>
+      <td>{{ r.description }}</td>
+      <td class="num">{{ '%.4f'|format(r.old) if r.old is not none else 'no old BOM' }}</td>
+      <td class="num">{{ '%.4f'|format(r.new) if r.new is not none else 'not in SAP' }}</td>
+      <td class="num {{ 'up' if (r.delta or 0) > 0 else 'down' if (r.delta or 0) < 0 else '' }}">{{ '%+.4f'|format(r.delta) if r.delta is not none else '-' }}</td>
+      <td class="num">{{ '%+.2f%%'|format(r.delta_pct) if r.delta_pct is not none else '-' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6">No products found in the files.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

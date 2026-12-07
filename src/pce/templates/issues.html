@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Data problems · Price change explainer{% endblock %}
+{% block body %}
+<h1>Data problems found in the files</h1>
+<p class="lead">Nothing is fixed silently. These are the conflicting, incomplete, unusual or unmatched values the tool found. The source files are not changed.</p>
+<table class="grid">
+  <thead><tr><th scope="col">Severity</th><th scope="col">Kind</th><th scope="col">Item</th><th scope="col">Problem</th><th scope="col">Where</th></tr></thead>
+  <tbody>
+  {% for i in issues %}
+    <tr><td><span class="tag {{ i.severity }}">{{ i.severity }}</span></td><td>{{ i.kind|replace('_', ' ') }}</td>
+      <td>{{ i.material or i.product or '' }}</td><td>{{ i.message }}</td>
+      <td class="src">{% if i.source %}{{ i.source.file }} / {{ i.source.sheet }} / row {{ i.source.row }}{% endif %}</td></tr>
+  {% else %}<tr><td colspan="5">No problems found.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

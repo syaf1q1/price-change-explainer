@@ -1,0 +1,60 @@
+<div class="answer mode-{{ answer.mode }}">
+  <p class="badge">{% if answer.mode == 'ai' %}AI answer ({{ answer.meta.model }}, prompt {{ answer.meta.prompt_version }}), checked against the data{% else %}Answer without AI{% if answer.meta and answer.meta.fallback_reason %}: {{ answer.meta.fallback_reason }}{% endif %}{% endif %}</p>
+  <p class="headline">{{ answer.headline }}</p>
+
+  <h3>By theme</h3>
+  <table class="grid compact">
+    <thead><tr><th scope="col">Theme</th><th scope="col" class="num">MYR per product</th><th scope="col">Remarks</th></tr></thead>
+    <tbody>
+    {% for t in answer.themes %}
+      <tr><td><strong>{{ t.theme }}</strong>{% if t.summary %}<br><span class="muted">{{ t.summary }}</span>{% endif %}</td>
+        <td class="num {{ 'up' if t.contribution > 0 else 'down' if t.contribution < 0 else '' }}">{{ '%+.4f'|format(t.contribution) }}</td>
+        <td>{{ t.remark_ids|join(', ') if t.remark_ids else t.source }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  {% if answer.unexplained %}
+  <h3>Not explained by any recorded reason</h3>
+  <ul class="unexplained">
+    {% for u in answer.unexplained %}<li><strong>{{ u.material }} {{ u.description }}</strong>: {{ '%+.4f'|format(u.amount) }} MYR, {{ u.note }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if answer.cautions %}
+  <h3>Cautions</h3>
+  <ul class="cautions">{% for c in answer.cautions %}<li>{{ c }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <h3>Changed items and what each supplier said</h3>
+  {% for it in answer["items"] %}
+  <article class="item">
+    <h4>{{ it.material }} {{ it.description }} <span class="tag {{ it.status }}">{{ it.status }}</span>
+      <span class="num {{ 'up' if (it.delta or 0) > 0 else 'down' }}">{{ '%+.4f'|format(it.delta) }} MYR</span>
+      {% if it.share_of_change_pct is not none %}<span class="muted">({{ it.share_of_change_pct }}% of the change)</span>{% endif %}</h4>
+    <p>{{ it.explanation }} <span class="by">[{{ 'AI' if it.explanation_by == 'ai' else 'program' }}]</span></p>
+    {% for f in it.flags %}<p class="flag">⚠ {{ f }}</p>{% endfor %}
+    {% if it.quotes %}
+    <table class="grid compact">
+      <thead><tr><th scope="col">Id</th><th scope="col">Supplier</th><th scope="col">From</th><th scope="col">Price</th><th scope="col" class="num">MYR</th><th scope="col">Supplier's words (original)</th><th scope="col">Check</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+      {% for q in it.quotes %}
+        <tr class="q-{{ q.quality }}">
+          <td>{{ q.id }}</td><td>{{ q.supplier }}</td><td>{{ q.effective }}</td>
+          <td>{{ q.price_before }} → {{ q.price_after }} {{ q.currency }}{% if q.change_pct is not none %} ({{ '%+.2f'|format(q.change_pct) }}%){% endif %}</td>
+          <td class="num">{{ '%+.4f'|format(q.contribution) if q.contribution is not none else '' }}</td>
+          <td>{% if q.quality == 'none' %}<em>no reason recorded</em>{% else %}“{{ q.text }}”{% endif %}</td>
+          <td>{% if q.quality == 'ok' %}{{ q.theme }}{% else %}<span class="flag">{{ q.note }}</span>{% endif %}</td>
+          <td class="src">{{ q.source }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </article>
+  {% endfor %}
+  {% if answer.problems %}
+  <details><summary>AI output corrected by the checker ({{ answer.problems|length }})</summary>
+    <ul>{% for p in answer.problems %}<li>{{ p }}</li>{% endfor %}</ul></details>
+  {% endif %}
+</div>
