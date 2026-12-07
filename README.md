@@ -1,6 +1,6 @@
 # Price change explainer
 
-**Author:** _(your full name)_ · Capstone 1, Scenario 1 · Licence: [MIT](LICENSE)
+**Author:** Syafiq · Capstone 1, Scenario 1 · Licence: [MIT](LICENSE)
 
 > ## Which scenario fits you?
 > This is **Scenario 1**: the company does not change how it works. Suppliers keep emailing prices and the item
