@@ -8,7 +8,9 @@
 > If your company is **ready to adopt a new supplier price submission system**, go to
 > [Price change explainer extended](https://github.com/syaf1q1/price-change-explainer-extended) (Scenario 2).
 
-[demo_scenario1.webm](https://github.com/user-attachments/assets/944667ad-d7fb-4eb2-aed8-0512919b9b0a)
+**Demo video (2 minutes, captions, no sound):**
+
+https://github.com/user-attachments/assets/944667ad-d7fb-4eb2-aed8-0512919b9b0a
 
 
 ## The problem
