@@ -1,0 +1,37 @@
+name: release
+# Builds the Windows installer on a Windows runner when a tag like v1.0.0 is pushed,
+# and attaches it to the GitHub Release of that tag.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Build program folder (PyInstaller)
+        run: pyinstaller installer/pce.spec --noconfirm
+      - name: Check nothing secret is inside
+        shell: pwsh
+        run: |
+          if (Get-ChildItem dist -Recurse -Filter .env) { throw ".env found in build" }
+          $hit = Get-ChildItem dist -Recurse -File | Select-String -Pattern 'sk-[A-Za-z0-9_-]{20,}' -List
+          if ($hit) { $hit; throw "possible key in build" }
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" installer\setup.iss
+      - name: Attach to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/PriceChangeExplainer-Setup-*.exe
