@@ -68,3 +68,10 @@ def test_health(client):
     c, _ = client
     data = c.get("/api/health", base_url="http://127.0.0.1:8765").get_json()
     assert data["status"] == "ok" and data["data_loaded"]
+
+
+def test_dotenv_inline_comments(tmp_path):
+    from pce.config import _read_dotenv
+    p = tmp_path / ".env"
+    p.write_text('A=300        # cap\nB=   # empty\nC="x # y"\nD=C:\data\exports\n', encoding="utf-8")
+    assert _read_dotenv(p) == {"A": "300", "B": "", "C": "x # y", "D": "C:\data\exports"}

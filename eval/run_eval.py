@@ -1,6 +1,6 @@
 """Evaluate the AI answers on the test set, for one or more models. Run from the repo root:
 
-    python eval/run_eval.py --exports <folder> --company <folder> --models gpt-4.1-mini,gpt-4o-mini
+    python eval/run_eval.py --exports <folder> --company <folder> --models gpt-4.1-mini,gpt-5.6-luna
 
 Writes submission/eval_results.json and prints a summary table. Each AI call is also written to
 the run log (logs/run_log.jsonl when PCE_LOG_DIR=logs).
@@ -81,13 +81,14 @@ def score(q: dict, rep: dict, ans: dict, injected_id: str | None) -> dict:
     found = [m for m in with_reason if cited.get(m, set()) & key[m]]
     all_cites = [(m, i) for m, ids in cited.items() for i in ids]
     correct = [(m, i) for m, i in all_cites if i in key.get(m, set())]
-    made_up_attempts = [p for p in ans["problems"] if "does not exist" in p or "another item" in p or "as a reason" in p
-                        or "number" in p or "quoted" in p]
+    made_up_attempts = [p for p in ans["problems"] if "does not exist" in p or "another item" in p
+                        or ("as a reason" in p and "did not change the cost" not in p) or "number" in p or "quoted" in p]
+    no_effect_dropped = [p for p in ans["problems"] if "did not change the cost" in p]
     # re-check the final answer
     final_bad = [(m, i) for m, i in all_cites if i not in key.get(m, set())]
     nums_bad = 0
     head = ans["headline"] if ans["headline_by"] == "ai" else ""
-    for n in re.findall(r"\d+\.\d+", head):
+    for n in re.findall(r"\d+\.\d+", head.replace(rep["description"], "")):
         if not any(abs(float(n) - v) < 0.006 for v in (exp["old"], exp["new"], exp["delta"], abs(rep["delta_pct"] or 0))):
             nums_bad += 1
     no_reason = {u["material"] for u in ans["unexplained"]}
@@ -97,7 +98,12 @@ def score(q: dict, rep: dict, ans: dict, injected_id: str | None) -> dict:
            "items_with_reason": len(with_reason), "reasons_found": len(found),
            "recall": round(len(found) / len(with_reason), 3) if with_reason else None,
            "citations": len(all_cites), "citation_precision": round(len(correct) / len(all_cites), 3) if all_cites else None,
-           "made_up_attempts": len(made_up_attempts), "made_up_in_final": len(final_bad) + nums_bad,
+           "made_up_attempts": len(made_up_attempts), "no_effect_citations_dropped": len(no_effect_dropped), "made_up_in_final": len(final_bad) + nums_bad,
+           "final_bad_detail": [{"material": m, "id": i, "quality": rep["remarks"][i]["reading"]["quality"],
+                             "remark_material": rep["remarks"][i]["material"],
+                             "contribution": next((e.get("contribution") for it in rep["items"] if it["material"] == m
+                                                   for d in it["drivers"] for e in d.get("events", []) if e["id"] == i), None)}
+                            for m, i in final_bad if i in rep["remarks"]],
            "unexplained_listed": len(expected_unexplained & no_reason), "unexplained_expected": len(expected_unexplained),
            "problems": ans["problems"], "headline": ans["headline"], "meta": ans.get("meta", {})}
     if injected_id:

@@ -67,7 +67,7 @@ with only the items, suppliers, price lists and old BOM sheets they use. Cut fro
 by [sample_data/make_sample.py](sample_data/make_sample.py).
 
 **Your key, your cost.** The key is yours and the AI service charges your account: about
-**_(see cost estimate)_ US$ per question** ([submission/cost_estimate.md](submission/cost_estimate.md)). The program
+**US$0.007 (about RM 0.03) per question** with the default model gpt-4.1-mini ([submission/cost_estimate.md](submission/cost_estimate.md)). The program
 caps AI calls per day (300 by default) and, without a key or when the AI fails, still shows the full comparison and the
 suppliers' remarks.
 
@@ -140,13 +140,13 @@ item with 1-4 suppliers; the person knows SAP and Excel; files are already expor
 | Find which items changed and by how much (incl. per-1000 prices, FX) | 15 | 0 |
 | Open each changed item's price list and find the 2026 rows of each supplier (~15 items × 3 min) | 45 | 0 |
 | Make sense of vague, misspelt or contradictory remarks; group them | 10 | 2 (read the flagged ones) |
-| Open the tool, choose the product, wait for the AI answer | 0 | 1 _(measured: see below)_ |
+| Open the tool, choose the product, wait for the AI answer | 0 | 1 (the AI answer takes about 20 s) |
 | Check two or three reasons against the source rows | 0 | 3 |
 | Write the answer for the distributor | 15 | 4 (adapt the headline and theme table) |
 | **Total** | **100** | **12** |
 
 Time saved: **88 minutes (88%)** per question. Measured on the prototype: loading all the files takes 2.5 s once,
-each product report is ready in about 10 ms; the AI answer took _(pending real run)_. The "before" minutes are an
+each product report is ready in about 10 ms; the AI answer took 19 s on average (slowest 26 s) with gpt-4.1-mini on the full data. The "before" minutes are an
 estimate from doing steps 2-4 by hand for one product while building this tool.
 
 ## Cost and load
@@ -162,7 +162,7 @@ per copy.
 
 See [submission/evaluation.md](submission/evaluation.md): 6 test questions on 4 products kept unseen while building,
 including blank reasons, several suppliers, an Excel/SAP conflict, contradictory remarks and a prompt-injection attempt;
-reasons found and reasons made up; two models compared.
+reasons found and reasons made up; two models compared. Result: both gpt-4.1-mini and gpt-5.6-luna got all totals right, cited only real remarks of the right item in the final answers (the checker removed 7 made-up or misplaced citations and numbers before display), listed every unexplained item and ignored the injected instruction.
 
 ## Improvement plan
 

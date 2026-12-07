@@ -40,7 +40,7 @@ class LLMClient:
     def _client(self):
         from openai import OpenAI
         kwargs = {"api_key": self.settings.api_key,
-                  "timeout": float(self.settings.get("LLM_TIMEOUT_SECONDS", "30")),
+                  "timeout": float(self.settings.get("LLM_TIMEOUT_SECONDS", "60")),
                   "max_retries": int(self.settings.get("LLM_MAX_RETRIES", "2"))}
         if self.settings.get("LLM_BASE_URL"):
             kwargs["base_url"] = self.settings.get("LLM_BASE_URL")

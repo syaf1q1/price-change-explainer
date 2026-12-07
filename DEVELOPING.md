@@ -73,7 +73,7 @@ nothing and need no key. GitHub Actions runs them on every push ([.github/workfl
 
 ```powershell
 $env:PCE_LOG_DIR = "logs"
-python eval\run_eval.py --exports C:\path\to\exports --company C:\path\to\company_files --models gpt-4.1-mini,gpt-4o-mini
+python eval\run_eval.py --exports C:\path\to\exports --company C:\path\to\company_files --models gpt-4.1-mini,gpt-5.6-luna
 ```
 
 Results go to `submission/eval_results.json`; the calls go to `logs/run_log.jsonl`. See [submission/evaluation.md](submission/evaluation.md).

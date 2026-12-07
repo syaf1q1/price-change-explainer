@@ -32,7 +32,8 @@ def report(sample_ds):
 
 
 def _good_ids(payload, material):
-    return [rid for rid, r in payload["remarks"].items() if r["material"] == material and r["quality"] == "ok"]
+    return [rid for rid, r in payload["remarks"].items() if r["material"] == material and r["quality"] == "ok"
+            and abs(r["contribution_myr"] or 0) >= 0.00005]
 
 
 def test_good_answer_is_accepted_and_logged(tmp_path, report):
@@ -138,3 +139,20 @@ def test_payload_is_minimal(report):
     text = json.dumps(p)
     assert "source" not in text and ".xlsx" not in text and "vendor" not in p["items"][0]
     assert len(text) < 40000
+
+
+def test_price_step_without_effect_is_not_a_reason(tmp_path, report):
+    payload = build_payload(report)
+    flat = [rid for rid, r in payload["remarks"].items() if r["quality"] == "ok" and not r["contribution_myr"]]
+    if not flat:
+        pytest.skip("sample has no flat price step")
+    rid = flat[0]
+    mat = payload["remarks"][rid]["material"]
+
+    def reply(p):
+        return json.dumps({"headline": "Costs rose.", "themes": [{"theme": "Held", "remark_ids": [rid], "summary": ""}],
+                           "items": [{"material": mat, "explanation": "Price held.", "remark_ids": [rid]}],
+                           "unexplained": [], "cautions": []})
+    ans = run(tmp_path, report, reply)
+    assert any("did not change the cost" in p for p in ans["problems"])
+    assert all(rid not in t["remark_ids"] for t in ans["themes"])

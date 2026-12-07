@@ -127,6 +127,7 @@ def validate(raw: str, payload: dict, report: dict) -> tuple[dict | None, list[s
     allowed = _allowed_numbers(payload)
     remark_owner = {rid: r["material"] for rid, r in payload["remarks"].items()}
     quality = {rid: r["quality"] for rid, r in payload["remarks"].items()}
+    no_effect = {rid for rid, r in payload["remarks"].items() if abs(r.get("contribution_myr") or 0) < 0.00005}
     out = {"headline": None, "themes": [], "items": {}, "unexplained": [], "cautions": []}
 
     h = _clean_text(data.get("headline"))
@@ -146,6 +147,8 @@ def validate(raw: str, payload: dict, report: dict) -> tuple[dict | None, list[s
                 problems.append(f"Theme cited {i}, which does not exist; removed")
             elif quality[i] not in USABLE:
                 problems.append(f"Theme cited {i}, a {quality[i]} remark, as a reason; removed")
+            elif i in no_effect:
+                problems.append(f"Theme cited {i}, a price step that did not change the cost, as a reason; removed")
             elif i in used:
                 continue
             else:
@@ -174,6 +177,8 @@ def validate(raw: str, payload: dict, report: dict) -> tuple[dict | None, list[s
                 problems.append(f"{mat}: cited {i}, which belongs to another item; removed")
             elif quality[i] not in USABLE:
                 problems.append(f"{mat}: cited {i}, a {quality[i]} remark, as a reason; removed")
+            elif i in no_effect:
+                problems.append(f"{mat}: cited {i}, a price step that did not change the cost, as a reason; removed")
             else:
                 ids.append(i)
         text = _clean_text(it.get("explanation"), 400)

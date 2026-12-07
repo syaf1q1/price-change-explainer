@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -18,7 +19,7 @@ APP_NAME = "PriceChangeExplainer"
 KEYS = ["LLM_API_KEY", "LLM_MODEL", "LLM_BASE_URL", "LLM_TIMEOUT_SECONDS", "LLM_MAX_RETRIES",
         "LLM_PRICE_IN_PER_MTOK", "LLM_PRICE_OUT_PER_MTOK", "LLM_DAILY_CALL_LIMIT",
         "PCE_EXPORTS_DIR", "PCE_COMPANY_DIR", "PCE_USE_SAMPLE", "PCE_PORT", "PCE_LOG_DIR"]
-DEFAULTS = {"LLM_MODEL": "gpt-4.1-mini", "LLM_BASE_URL": "", "LLM_TIMEOUT_SECONDS": "30", "LLM_MAX_RETRIES": "2",
+DEFAULTS = {"LLM_MODEL": "gpt-4.1-mini", "LLM_BASE_URL": "", "LLM_TIMEOUT_SECONDS": "60", "LLM_MAX_RETRIES": "2",
             "LLM_PRICE_IN_PER_MTOK": "0.40", "LLM_PRICE_OUT_PER_MTOK": "1.60", "LLM_DAILY_CALL_LIMIT": "300",
             "PCE_PORT": "8765", "PCE_USE_SAMPLE": "0"}
 
@@ -50,7 +51,12 @@ def _read_dotenv(path: Path) -> dict:
         if not line or line.startswith("#") or "=" not in line:
             continue
         k, v = line.split("=", 1)
-        out[k.strip()] = v.strip().strip('"').strip("'")
+        v = v.strip()
+        if v[:1] in ('"', "'") and v[0] in v[1:]:
+            v = v[1:v.index(v[0], 1)]          # quoted value: keep everything inside the quotes
+        else:
+            v = "" if v.startswith("#") else re.split(r"\s#", v, maxsplit=1)[0].strip()  # drop "  # comment"
+        out[k.strip()] = v
     return out
 
 
