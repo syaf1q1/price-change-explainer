@@ -79,7 +79,7 @@ suppliers' remarks.
 SAP and Excel folders are only read, never changed. The browser never receives your full key.
 
 **Uninstall:** Windows Settings → Apps → *Price Change Explainer* → Uninstall. It asks *"Also remove my data?"*
-(default **No**).
+(default **No**). A silent uninstall (`unins000.exe /SILENT`, for example by IT tools) never deletes your data.
 
 ### Troubleshooting
 
