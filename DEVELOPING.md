@@ -5,7 +5,7 @@ Users install the program from the Releases page (see [README.md](README.md)). T
 ## Get the code
 
 ```powershell
-git clone https://github.com/<your-username>/price-change-explainer.git
+git clone https://github.com/syaf1q1/price-change-explainer.git
 cd price-change-explainer
 ```
 

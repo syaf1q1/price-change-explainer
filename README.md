@@ -6,7 +6,7 @@
 > This is **Scenario 1**: the company does not change how it works. Suppliers keep emailing prices and the item
 > manager keeps the Excel price lists, and this tool finds the reasons behind a price change.
 > If your company is **ready to adopt a new supplier price submission system**, go to
-> [Price change explainer extended](https://github.com/<your-username>/price-change-explainer-extended) (Scenario 2).
+> [Price change explainer extended](https://github.com/syaf1q1/price-change-explainer-extended) (Scenario 2).
 
 **Demo video (under 3 minutes):** _to be added: drag the .mp4 into this README on GitHub_
 
@@ -48,7 +48,7 @@ _Screenshot of a product report: to be added (docs/screenshot_report.png)._
 ## Use it (Windows)
 
 1. **Download** `PriceChangeExplainer-Setup-<version>.exe` from the
-   [Releases page](https://github.com/<your-username>/price-change-explainer/releases).
+   [Releases page](https://github.com/syaf1q1/price-change-explainer/releases).
 2. **Run it** and follow the screens (Next, Next, Finish). The installer is not code-signed, so Windows may show
    *"Windows protected your PC"*: click **More info**, then **Run anyway**.
 3. **Open the system** from the Start menu or the desktop icon *Price Change Explainer*. A small console window opens
