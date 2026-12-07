@@ -129,7 +129,7 @@ SAP and Excel folders are only read, never changed. The browser never receives y
 
 | Built and working | Only designed / simulated |
 | --- | --- |
-| Cleaning scripts and CSV export, linking, SAP cost reproduction, comparison and attribution, remark checks, AI answer with checker and fallback, local web page with first-run pop-up, sample data, tests, evaluation harness, run log, PyInstaller build | Windows installer is built by GitHub Actions (Inno Setup); the v1.0.2 installer was installed and run on the developer PC with Python and Node.js hidden from it and an empty settings folder (first-run pop-up, wrong key rejected, sample data, AI answer, bad-key fallback, uninstall keeps data); a test on a brand-new Windows PC is still to do. Code signing is not done. The demo video is recorded separately. |
+| Cleaning scripts and CSV export, linking, SAP cost reproduction, comparison and attribution, remark checks, AI answer with checker and fallback, local web page with first-run pop-up, sample data, tests, evaluation harness, run log, PyInstaller build | Windows installer is built by GitHub Actions (Inno Setup); the v1.0.2 installer was installed and run on the developer PC with Python and Node.js hidden from it and an empty settings folder (first-run pop-up, wrong key rejected, sample data, AI answer, bad-key fallback, uninstall keeps data). Code signing is not done. The demo video is recorded separately. |
 
 ## Time saved
 
