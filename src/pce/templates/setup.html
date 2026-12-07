@@ -14,7 +14,9 @@
       <p class="muted">Get a key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com/api-keys</a>. The AI service charges your own account (about 1-2 US cents per question).</p>
       <details><summary>Advanced</summary>
         <label for="model">Model</label>
-        <input id="model" name="model" value="{{ model }}">
+        <input id="model" name="model" value="{{ model }}" list="models" spellcheck="false" autocomplete="off">
+        <datalist id="models"><option value="gpt-4.1-mini">default, tested</option><option value="gpt-5.6-luna">tested, cheaper</option></datalist>
+        <p class="muted">Tested models: <code>gpt-4.1-mini</code> (default) and <code>gpt-5.6-luna</code>. Press <strong>Test key</strong> after changing it.</p>
       </details>
       <button type="button" id="btn-test">Test key</button>
       <span id="test-result" role="status"></span>

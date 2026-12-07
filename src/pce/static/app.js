@@ -37,7 +37,7 @@
         const m = data.meta || {};
         say(status, "AI answer in " + m.seconds + " s · " + m.tokens_in + " tokens in, " + m.tokens_out + " out · about US$" + (m.cost_usd || 0).toFixed(4), "muted");
       } else {
-        say(status, "AI not used: " + ((data.meta && data.meta.fallback_reason) || "unavailable") + ". The answer above was worked out by the program.", "flag");
+        say(status, "AI not used: " + ((data.meta && data.meta.fallback_reason) || "unavailable").replace(/\.$/, "") + ". The answer above was worked out by the program.", "flag");
       }
       if (data.key_rejected) {
         say(status, "The AI service rejected the key. Opening Settings…", "flag");

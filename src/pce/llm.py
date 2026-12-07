@@ -114,7 +114,7 @@ def _friendly(error: str) -> str:
     if "insufficient_quota" in e or "429" in e or "rate" in e:
         return "The AI service refused the request (no credit or too many requests)."
     if "notfound" in e or "404" in e or "model" in e and "not" in e:
-        return "The AI model name was not found. Check the model in Settings."
+        return "The AI model name was not found. In Settings, Advanced, use gpt-4.1-mini (default) or gpt-5.6-luna."
     if "timeout" in e:
         return "The AI service did not answer in time."
     if "connection" in e:
