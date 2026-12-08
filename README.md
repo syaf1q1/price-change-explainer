@@ -1,33 +1,5 @@
 # Price change explainer
-## How it works
 
-```mermaid
-flowchart LR
-    A[SAP export files<br>BOM, costed BOM, prices, FX, vendors] --> C
-    B[Company Excel files<br>price lists, old product BOMs] --> C
-    C[1. Read and clean<br>read only, never changed] --> D[2. Rebuild SAP's cost<br>and compare with last year]
-    D --> E[3. Check every supplier remark<br>blank, vague, contradicting, unconfirmed]
-    E --> F[4. AI groups the usable remarks<br>into themes]
-    F --> G[5. Checker verifies the AI answer<br>against the data]
-    G --> H[Answer for procurement<br>themes, MYR, sources]
-```
-
-1. **First run:** the user pastes their own AI key (checked with **Test key**) and selects the SAP export folder and
-   the company's Excel folder, or presses **Use sample data**.
-2. **Read and clean:** the program reads the files without changing them. In code, never by the AI, it converts
-   prices per 1, 100 or 1000, foreign currencies with SAP's rates, SAP's number formats and unreadable dates.
-   Anything that does not add up (Excel vs SAP price conflicts, unknown suppliers) goes to the **Data problems** page.
-3. **Compare:** for each product, it rebuilds SAP's costed BOM exactly, compares it with last year's BOM sheet, and
-   works out how much each item, exchange rate and supplier change contributed, in MYR per product.
-4. **Check the remarks:** every 2026 supplier remark is checked. Blank, vague, contradicting ("discount" on a price
-   increase), unconfirmed ("?") or instruction-like remarks are flagged and never used as reasons.
-5. **AI explains:** only the relevant rows are sent to the AI, which groups the usable remarks into themes (metal
-   prices, labour, tariffs and so on). The numbers stay the program's own.
-6. **Check the answer:** every remark the AI cites must exist and belong to that item. If the AI is slow, wrong or
-   unavailable, the user still gets the full comparison and the suppliers' remarks.
-7. **Answer:** one clear answer per product, by theme with the MYR amount, the part no reason explains, cautions,
-   and each supplier's own words with their file, sheet and row.
-   
 **Author:** Mohamad Syafiq Syazwan Bin Mohamad Salim · Capstone 1, Scenario 1 · Licence: [MIT](LICENSE)
 
 > ## Which scenario fits you?
@@ -41,7 +13,35 @@ flowchart LR
 https://github.com/user-attachments/assets/944667ad-d7fb-4eb2-aed8-0512919b9b0a
 
 
-## The problem
+## Problem, solution and flow
+
+**The problem.** When a product costs more than last year, distributors ask procurement *why*. Today someone lines
+up SAP's new costed BOM against last year's costing sheet by hand, finds the items that moved, then opens one Excel
+price list per item to read what each supplier wrote, and those remarks are often blank, vague or contradicting.
+That takes over an hour per product, and the answer depends on who does it.
+
+**The solution.** The company keeps working exactly as today. This tool reads the SAP export files and the company's
+Excel files (never changing them, never touching the SAP database), works out the cost change in code, and uses AI
+only to group the suppliers' own words into themes. The answer is checked against the data before anyone sees it,
+and every reason points back to its file, sheet and row. One question takes under a minute.
+
+![How one question is answered: the files, the five steps and the answer](docs/flow.png)
+
+| # | Step | What happens | Code that does it |
+| --- | --- | --- | --- |
+| 1 | First run | The user pastes their own AI key (**Test key** checks it) and picks the SAP export folder and the Excel folder, or **Use sample data** | [app.py](src/pce/app.py), [setup.html](src/pce/templates/setup.html), [config.py](src/pce/config.py) |
+| 2 | Read the files safely | Only allowed file types and sizes; spreadsheet formulas are never run; SAP's paged reports, four price-list layouts and the old BOM sheets are read; supplier names are matched to SAP's vendor list | [filesafety.py](src/pce/filesafety.py), [sap.py](src/pce/sap.py), [pricelists.py](src/pce/pricelists.py), [oldbom.py](src/pce/oldbom.py), [suppliers.py](src/pce/suppliers.py), [dataset.py](src/pce/dataset.py) |
+| 3 | Clean | Prices per 1/100/1000, foreign currencies at SAP's rates, SAP's number formats and mixed dates, all in code; the clean tables can be exported as CSV | [util.py](src/pce/util.py), [models.py](src/pce/models.py), [clean.py](src/pce/clean.py) |
+| 4 | Rebuild and compare | SAP's cost is rebuilt exactly, compared with last year's BOM, and every ringgit of change is given to an item, a supplier price change, an exchange-rate change or a supplier-list change | [costing.py](src/pce/costing.py), [compare.py](src/pce/compare.py) |
+| 5 | Check the remarks | Each 2026 remark is read in code: blank, vague, contradicting, unconfirmed ("?") or instruction-like remarks are flagged and never used as reasons | [remarks.py](src/pce/remarks.py) |
+| 6 | AI explains | Only the needed rows go to the AI, which groups the usable remarks into themes; prompt and model are versioned and switchable; every call is logged | [explain.py](src/pce/explain.py) (`build_payload`), [llm.py](src/pce/llm.py), [prompts/explain_v1.md](prompts/explain_v1.md), [logs/](logs/) |
+| 7 | Check the AI | Every remark the AI cites must exist and belong to that item, and its numbers must come from the program; if the AI is wrong, slow or unavailable the program gives its own answer | [explain.py](src/pce/explain.py) (`validate`, fallback), [tests/test_explain.py](tests/test_explain.py) |
+| 8 | Answer | One answer per product: themes with MYR, the unexplained part, cautions, each supplier's words with file, sheet and row; plus the **Data problems** page | [app.py](src/pce/app.py), [product.html](src/pce/templates/product.html), [_answer.html](src/pce/templates/_answer.html), [issues.html](src/pce/templates/issues.html) |
+
+The Windows installer that packs all of this is built from [installer/](installer/); the full design is in
+[ARCHITECTURE.md](ARCHITECTURE.md).
+
+## The problem in detail
 
 Randicor Epic Sdn Bhd builds each finished product from 15 to 20 purchased items, most of them bought from several
 local and overseas suppliers. When a product costs more than last year, distributors and customers ask **why**.
