@@ -1,5 +1,33 @@
 # Price change explainer
+## How it works
 
+```mermaid
+flowchart LR
+    A[SAP export files<br>BOM, costed BOM, prices, FX, vendors] --> C
+    B[Company Excel files<br>price lists, old product BOMs] --> C
+    C[1. Read and clean<br>read only, never changed] --> D[2. Rebuild SAP's cost<br>and compare with last year]
+    D --> E[3. Check every supplier remark<br>blank, vague, contradicting, unconfirmed]
+    E --> F[4. AI groups the usable remarks<br>into themes]
+    F --> G[5. Checker verifies the AI answer<br>against the data]
+    G --> H[Answer for procurement<br>themes, MYR, sources]
+```
+
+1. **First run:** the user pastes their own AI key (checked with **Test key**) and selects the SAP export folder and
+   the company's Excel folder, or presses **Use sample data**.
+2. **Read and clean:** the program reads the files without changing them. In code, never by the AI, it converts
+   prices per 1, 100 or 1000, foreign currencies with SAP's rates, SAP's number formats and unreadable dates.
+   Anything that does not add up (Excel vs SAP price conflicts, unknown suppliers) goes to the **Data problems** page.
+3. **Compare:** for each product, it rebuilds SAP's costed BOM exactly, compares it with last year's BOM sheet, and
+   works out how much each item, exchange rate and supplier change contributed, in MYR per product.
+4. **Check the remarks:** every 2026 supplier remark is checked. Blank, vague, contradicting ("discount" on a price
+   increase), unconfirmed ("?") or instruction-like remarks are flagged and never used as reasons.
+5. **AI explains:** only the relevant rows are sent to the AI, which groups the usable remarks into themes (metal
+   prices, labour, tariffs and so on). The numbers stay the program's own.
+6. **Check the answer:** every remark the AI cites must exist and belong to that item. If the AI is slow, wrong or
+   unavailable, the user still gets the full comparison and the suppliers' remarks.
+7. **Answer:** one clear answer per product, by theme with the MYR amount, the part no reason explains, cautions,
+   and each supplier's own words with their file, sheet and row.
+   
 **Author:** Mohamad Syafiq Syazwan Bin Mohamad Salim · Capstone 1, Scenario 1 · Licence: [MIT](LICENSE)
 
 > ## Which scenario fits you?
